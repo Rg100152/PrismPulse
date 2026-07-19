@@ -1,0 +1,2400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PrismPulse – Protocol Intelligence Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,200;14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <style>
+        /* ==============================================================
+               RESET & BASE – PrismPulse Theme
+            ============================================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --deep-purple: #3A0CA3;
+            --magenta: #F72585;
+            --electric-cyan: #4CC9F0;
+            --lavender: #C77DFF;
+            --soft-black: #16161D;
+            --rainbow-1: #FF6B6B;
+            --rainbow-2: #FF9F43;
+            --rainbow-3: #FECA57;
+            --rainbow-4: #48DBFB;
+            --rainbow-5: #0ABDE3;
+            --rainbow-6: #A29BFE;
+            --rainbow-7: #FD79A8;
+            --text-primary: #F0F0F5;
+            --text-secondary: #B0B0CA;
+            --text-muted: #6A6A8A;
+            --font-body: 'Inter', -apple-system, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --radius-card: 20px;
+            --radius-pill: 60px;
+            --transition: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --nav-width: 64px;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--soft-black);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            cursor: none;
+        }
+
+        ::-webkit-scrollbar {
+            width: 3px;
+            background: var(--soft-black);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--magenta), var(--electric-cyan));
+            border-radius: 20px;
+        }
+
+        /* ==============================================================
+               CUSTOM CURSOR – Light Orb
+            ============================================================== */
+        .cursor-orb {
+            position: fixed;
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: radial-gradient(circle at center, rgba(247, 37, 133, 0.06), transparent 70%);
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 9999;
+            mix-blend-mode: screen;
+            will-change: transform;
+            transition: width 0.4s, height 0.4s, background 0.5s;
+        }
+        .cursor-dot {
+            position: fixed;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--electric-cyan);
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 10000;
+            box-shadow: 0 0 30px var(--electric-cyan), 0 0 80px rgba(76, 201, 240, 0.15);
+            transition: width 0.2s, height 0.2s, background 0.3s;
+            will-change: transform;
+        }
+
+        /* ==============================================================
+               LOADING – Crystal Prism
+            ============================================================== */
+        #loader {
+            position: fixed;
+            inset: 0;
+            z-index: 10001;
+            background: var(--soft-black);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 1.4s ease, visibility 1.4s ease;
+            overflow: hidden;
+        }
+        #loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .loader-prism {
+            width: 140px;
+            height: 140px;
+            position: relative;
+            margin-bottom: 32px;
+        }
+        .loader-prism .crystal {
+            position: absolute;
+            inset: 0;
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02));
+            animation: crystalPulse 3s ease-in-out infinite;
+        }
+        .loader-prism .crystal::before {
+            content: '';
+            position: absolute;
+            top: 10%;
+            left: 20%;
+            width: 60%;
+            height: 30%;
+            background: linear-gradient(90deg, var(--rainbow-1), var(--rainbow-2), var(--rainbow-3), var(--rainbow-4), var(
+                        --rainbow-5), var(--rainbow-6), var(--rainbow-7));
+            filter: blur(20px);
+            opacity: 0;
+            animation: rainbowBeam 2.5s ease forwards 0.5s;
+        }
+        @keyframes rainbowBeam {
+            0% {
+                opacity: 0;
+                transform: scale(0.5) rotate(-10deg);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) rotate(0deg);
+            }
+        }
+        .loader-prism .crystal::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 30%;
+            width: 40%;
+            height: 60%;
+            background: linear-gradient(180deg, rgba(247, 37, 133, 0.2), rgba(76, 201, 240, 0.2));
+            filter: blur(30px);
+            animation: prismGlow 2s ease-in-out infinite alternate;
+        }
+        @keyframes crystalPulse {
+            0%,
+            100% {
+                transform: scale(1) rotate(0deg);
+            }
+            50% {
+                transform: scale(1.04) rotate(2deg);
+            }
+        }
+        @keyframes prismGlow {
+            0% {
+                opacity: 0.3;
+                transform: scale(0.8);
+            }
+            100% {
+                opacity: 0.8;
+                transform: scale(1.2);
+            }
+        }
+
+        .loader-logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            background: linear-gradient(90deg, var(--rainbow-1), var(--rainbow-2), var(--rainbow-3), var(--rainbow-4), var(
+                        --rainbow-5), var(--rainbow-6), var(--rainbow-7));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            background-size: 300% 100%;
+            animation: rainbowShift 3s ease infinite;
+            opacity: 0;
+            animation: rainbowShift 3s ease infinite, logoFadeIn 1.2s ease forwards 1.2s;
+        }
+        @keyframes logoFadeIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        @keyframes rainbowShift {
+            0%,
+            100% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        .loader-sub {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            letter-spacing: 0.15em;
+            font-weight: 400;
+            margin-bottom: 24px;
+            opacity: 0;
+            animation: logoFadeIn 1.2s ease forwards 1.4s;
+        }
+
+        .loader-steps {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            font-weight: 400;
+            min-height: 4.4em;
+            font-family: var(--font-mono);
+        }
+        .loader-steps .step {
+            opacity: 0.15;
+            transition: opacity 0.6s;
+        }
+        .loader-steps .step.active {
+            opacity: 1;
+            color: var(--electric-cyan);
+        }
+        .loader-steps .step.done {
+            opacity: 0.3;
+            color: var(--lavender);
+        }
+
+        .loader-spectrum-ring {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: conic-gradient(var(--rainbow-1), var(--rainbow-2), var(--rainbow-3), var(--rainbow-4), var(--rainbow-5),
+                    var(--rainbow-6), var(--rainbow-7), var(--rainbow-1));
+            animation: ringSpin 2s linear infinite;
+            margin-top: 20px;
+            filter: blur(1px);
+            opacity: 0.6;
+        }
+        @keyframes ringSpin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ==============================================================
+               RIGHT NAVIGATION DOCK
+            ============================================================== */
+        .nav-dock-right {
+            position: fixed;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 900;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 12px 8px;
+            background: rgba(22, 22, 29, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.4);
+        }
+        .nav-dock-right a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            color: rgba(255, 255, 255, 0.15);
+            text-decoration: none;
+            font-size: 1rem;
+            transition: 0.4s var(--transition);
+            position: relative;
+        }
+        .nav-dock-right a .label {
+            position: absolute;
+            right: calc(100% + 16px);
+            top: 50%;
+            transform: translateY(-50%) scale(0.8);
+            font-size: 0.6rem;
+            letter-spacing: 0.08em;
+            color: rgba(255, 255, 255, 0.1);
+            white-space: nowrap;
+            opacity: 0;
+            transition: 0.35s var(--transition);
+            font-family: var(--font-mono);
+            text-transform: uppercase;
+            background: rgba(22, 22, 29, 0.7);
+            padding: 4px 14px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(8px);
+        }
+        .nav-dock-right a:hover .label {
+            opacity: 1;
+            transform: translateY(-50%) scale(1);
+            color: var(--text-primary);
+        }
+        .nav-dock-right a:hover {
+            color: var(--text-primary);
+            transform: scale(1.12);
+        }
+        .nav-dock-right a.active {
+            color: var(--electric-cyan);
+            background: rgba(76, 201, 240, 0.06);
+        }
+        .nav-dock-right a.active::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 50%;
+            border: 1px solid rgba(76, 201, 240, 0.15);
+            animation: dockGlow 2s ease-in-out infinite;
+        }
+        @keyframes dockGlow {
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 0.5;
+            }
+            50% {
+                transform: scale(1.15);
+                opacity: 0.2;
+            }
+        }
+
+        /* ==============================================================
+               SECTION BASE
+            ============================================================== */
+        section {
+            padding: 80px 60px 60px 60px;
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+        .section-label {
+            font-size: 0.55rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: var(--lavender);
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-family: var(--font-mono);
+        }
+        .section-title {
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, var(--electric-cyan), var(--magenta), var(--lavender));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            background-size: 200% 200%;
+            animation: gradientShift 6s ease infinite;
+        }
+        @keyframes gradientShift {
+            0%,
+            100% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+        .section-desc {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            max-width: 520px;
+            font-weight: 300;
+            line-height: 1.7;
+        }
+
+        /* ============================================================
+               HERO – Split Screen
+            ============================================================ */
+        #hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 40px 60px 40px 60px;
+            background: var(--soft-black);
+            position: relative;
+            overflow: hidden;
+        }
+        #hero canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .hero-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            width: 100%;
+            position: relative;
+            z-index: 2;
+            align-items: center;
+        }
+        .hero-left {
+            max-width: 560px;
+        }
+        .hero-badge {
+            display: inline-block;
+            padding: 4px 16px;
+            border: 1px solid rgba(247, 37, 133, 0.2);
+            border-radius: 40px;
+            font-size: 0.55rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--magenta);
+            font-weight: 500;
+            font-family: var(--font-mono);
+            margin-bottom: 20px;
+        }
+        .hero-title {
+            font-size: 4.2rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.02;
+            margin-bottom: 8px;
+        }
+        .hero-title .gradient {
+            background: linear-gradient(90deg, var(--electric-cyan), var(--magenta), var(--lavender), var(--electric-cyan));
+            background-size: 300% 100%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: rainbowShift 4s ease infinite;
+        }
+        .hero-sub {
+            font-size: 1.2rem;
+            font-weight: 300;
+            color: var(--text-secondary);
+            letter-spacing: 0.02em;
+            margin-bottom: 16px;
+        }
+        .hero-desc {
+            font-size: 1rem;
+            color: var(--text-muted);
+            max-width: 420px;
+            line-height: 1.8;
+            margin-bottom: 28px;
+        }
+        .hero-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .btn-primary {
+            display: inline-block;
+            padding: 12px 36px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            background: linear-gradient(135deg, var(--magenta), var(--deep-purple));
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: 0.4s;
+            text-decoration: none;
+            box-shadow: 0 0 40px rgba(247, 37, 133, 0.15);
+        }
+        .btn-primary:hover {
+            transform: scale(1.04) translateY(-2px);
+            box-shadow: 0 0 60px rgba(247, 37, 133, 0.25);
+        }
+        .btn-secondary {
+            display: inline-block;
+            padding: 12px 36px;
+            border-radius: 60px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            color: var(--text-primary);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: transparent;
+            cursor: pointer;
+            transition: 0.4s;
+            text-decoration: none;
+            backdrop-filter: blur(4px);
+        }
+        .btn-secondary:hover {
+            border-color: var(--electric-cyan);
+            color: var(--electric-cyan);
+            box-shadow: 0 0 40px rgba(76, 201, 240, 0.05);
+            transform: scale(1.03);
+        }
+
+        .hero-right {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            min-height: 400px;
+        }
+        .hero-right canvas {
+            width: 100%;
+            max-width: 500px;
+            height: 400px;
+            border-radius: 30px;
+        }
+
+        /* ==============================================================
+               PROTOCOL EXPLORER – Colorful Tiles
+            ============================================================== */
+        .protocol-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 18px;
+            margin-top: 30px;
+        }
+        .protocol-tile {
+            padding: 24px 18px;
+            border-radius: var(--radius-card);
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            text-align: center;
+            transition: 0.5s var(--transition);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .protocol-tile::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: 0.5s;
+            border-radius: var(--radius-card);
+        }
+        .protocol-tile:hover::before {
+            opacity: 1;
+        }
+        .protocol-tile:hover {
+            transform: translateY(-6px) scale(1.02);
+        }
+        .protocol-tile .icon {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 6px;
+            position: relative;
+            z-index: 1;
+        }
+        .protocol-tile .name {
+            font-size: 0.85rem;
+            font-weight: 600;
+            position: relative;
+            z-index: 1;
+            color: var(--text-primary);
+        }
+        .protocol-tile .port {
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            position: relative;
+            z-index: 1;
+        }
+        .protocol-tile .stream {
+            height: 3px;
+            width: 60%;
+            margin: 10px auto 0;
+            border-radius: 4px;
+            position: relative;
+            z-index: 1;
+            animation: streamFlow 2s ease-in-out infinite;
+        }
+        @keyframes streamFlow {
+            0%,
+            100% {
+                transform: scaleX(0.5);
+                opacity: 0.4;
+            }
+            50% {
+                transform: scaleX(1);
+                opacity: 1;
+            }
+        }
+
+        .protocol-tile[data-protocol="HTTP"] .stream {
+            background: var(--electric-cyan);
+        }
+        .protocol-tile[data-protocol="HTTPS"] .stream {
+            background: #FFD700;
+        }
+        .protocol-tile[data-protocol="SSH"] .stream {
+            background: var(--lavender);
+        }
+        .protocol-tile[data-protocol="DNS"] .stream {
+            background: var(--rainbow-4);
+        }
+        .protocol-tile[data-protocol="FTP"] .stream {
+            background: var(--rainbow-2);
+        }
+        .protocol-tile[data-protocol="SMTP"] .stream {
+            background: var(--magenta);
+        }
+        .protocol-tile[data-protocol="TCP"] .stream {
+            background: var(--rainbow-5);
+        }
+        .protocol-tile[data-protocol="UDP"] .stream {
+            background: var(--rainbow-6);
+        }
+        .protocol-tile[data-protocol="ICMP"] .stream {
+            background: var(--rainbow-7);
+        }
+        .protocol-tile[data-protocol="MQTT"] .stream {
+            background: var(--rainbow-1);
+        }
+
+        .protocol-tile[data-protocol="HTTP"]:hover {
+            border-color: rgba(76, 201, 240, 0.3);
+            box-shadow: 0 0 40px rgba(76, 201, 240, 0.04);
+        }
+        .protocol-tile[data-protocol="HTTPS"]:hover {
+            border-color: rgba(255, 215, 0, 0.3);
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.04);
+        }
+        .protocol-tile[data-protocol="SSH"]:hover {
+            border-color: rgba(199, 125, 255, 0.3);
+            box-shadow: 0 0 40px rgba(199, 125, 255, 0.04);
+        }
+        .protocol-tile[data-protocol="DNS"]:hover {
+            border-color: rgba(72, 219, 251, 0.3);
+            box-shadow: 0 0 40px rgba(72, 219, 251, 0.04);
+        }
+        .protocol-tile[data-protocol="FTP"]:hover {
+            border-color: rgba(255, 159, 67, 0.3);
+            box-shadow: 0 0 40px rgba(255, 159, 67, 0.04);
+        }
+        .protocol-tile[data-protocol="SMTP"]:hover {
+            border-color: rgba(247, 37, 133, 0.3);
+            box-shadow: 0 0 40px rgba(247, 37, 133, 0.04);
+        }
+
+        /* ==============================================================
+               LIVE FLOW VISUALIZER – Canvas
+            ============================================================== */
+        #flow-visualizer {
+            background: var(--soft-black);
+            position: relative;
+        }
+        #flow-visualizer canvas {
+            width: 100%;
+            height: 320px;
+            border-radius: var(--radius-card);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            margin-top: 20px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        /* ==============================================================
+               LAYER BREAKDOWN – OSI Layers
+            ============================================================== */
+        .osi-container {
+            margin-top: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-width: 600px;
+        }
+        .osi-layer {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 14px 22px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            transition: 0.4s;
+            cursor: default;
+        }
+        .osi-layer:hover {
+            transform: translateX(8px);
+            border-color: rgba(76, 201, 240, 0.08);
+        }
+        .osi-layer .layer-num {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            width: 30px;
+            flex-shrink: 0;
+        }
+        .osi-layer .layer-name {
+            font-weight: 500;
+            flex: 1;
+            font-size: 0.9rem;
+        }
+        .osi-layer .layer-color {
+            width: 4px;
+            height: 28px;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+        .osi-layer .layer-protocols {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+        }
+
+        /* ==============================================================
+               PACKET JOURNEY – Canvas
+            ============================================================== */
+        #packet-journey {
+            background: var(--soft-black);
+            position: relative;
+        }
+        #packet-journey canvas {
+            width: 100%;
+            height: 260px;
+            border-radius: var(--radius-card);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            margin-top: 20px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        /* ==============================================================
+               PROTOCOL COMPARISON – 3D Cards
+            ============================================================== */
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 24px;
+            margin-top: 30px;
+            perspective: 1200px;
+        }
+        .compare-card {
+            padding: 24px 18px;
+            border-radius: var(--radius-card);
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            text-align: center;
+            transition: 0.6s var(--transition);
+            transform-style: preserve-3d;
+            cursor: default;
+        }
+        .compare-card:hover {
+            transform: rotateY(8deg) rotateX(4deg) translateY(-6px);
+            border-color: rgba(76, 201, 240, 0.08);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        .compare-card .c-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .compare-card .c-port {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+        }
+        .compare-card .c-layer {
+            font-size: 0.6rem;
+            color: var(--lavender);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: 6px;
+            padding: 2px 12px;
+            border-radius: 20px;
+            background: rgba(199, 125, 255, 0.06);
+            display: inline-block;
+        }
+        .compare-card .c-security {
+            font-size: 0.6rem;
+            margin-top: 4px;
+            color: var(--text-muted);
+        }
+        .compare-card .c-popularity {
+            margin-top: 8px;
+            height: 3px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.04);
+            overflow: hidden;
+        }
+        .compare-card .c-popularity .fill {
+            height: 100%;
+            border-radius: 4px;
+            background: linear-gradient(90deg, var(--electric-cyan), var(--magenta));
+            width: 0%;
+            transition: width 1.5s ease;
+        }
+
+        /* ==============================================================
+               STATISTICS – Circular Gauges
+            ============================================================== */
+        .gauge-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 24px;
+            margin-top: 30px;
+        }
+        .gauge-item {
+            text-align: center;
+            position: relative;
+        }
+        .gauge-item canvas {
+            width: 120px;
+            height: 120px;
+            display: block;
+            margin: 0 auto;
+        }
+        .gauge-item .g-label {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+        .gauge-item .g-value {
+            font-family: var(--font-mono);
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-top: -28px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* ==============================================================
+               ANALYTICS – Canvas (Chord/Flow)
+            ============================================================== */
+        #analytics {
+            background: var(--soft-black);
+        }
+        #analytics canvas {
+            width: 100%;
+            height: 320px;
+            border-radius: var(--radius-card);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            margin-top: 20px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        /* ==============================================================
+               AI INSIGHT PANEL
+            ============================================================== */
+        .ai-panel {
+            margin-top: 30px;
+            padding: 28px 32px;
+            border-radius: 30px 30px 30px 8px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            max-width: 700px;
+            position: relative;
+        }
+        .ai-panel::before {
+            content: '✨ AI';
+            position: absolute;
+            top: -12px;
+            left: 24px;
+            font-size: 0.6rem;
+            font-weight: 600;
+            color: var(--lavender);
+            background: var(--soft-black);
+            padding: 0 12px;
+            letter-spacing: 0.08em;
+            font-family: var(--font-mono);
+        }
+        .ai-panel .ai-content {
+            font-size: 0.95rem;
+            line-height: 1.8;
+            color: var(--text-secondary);
+            min-height: 3.6em;
+        }
+        .ai-panel .ai-content .cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.1em;
+            background: var(--electric-cyan);
+            animation: blink 1s step-end infinite;
+            vertical-align: text-bottom;
+            margin-left: 2px;
+        }
+        @keyframes blink {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0;
+            }
+        }
+
+        /* ==============================================================
+               TIMELINE – Rainbow Path
+            ============================================================== */
+        .timeline-rainbow {
+            margin-top: 30px;
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            padding: 20px 10px 30px;
+            scroll-snap-type: x mandatory;
+        }
+        .timeline-rainbow::-webkit-scrollbar {
+            height: 2px;
+        }
+        .timeline-rainbow::-webkit-scrollbar-thumb {
+            background: linear-gradient(90deg, var(--rainbow-1), var(--rainbow-7));
+            border-radius: 20px;
+        }
+        .timeline-event {
+            flex: 0 0 160px;
+            padding: 20px 18px;
+            border-radius: var(--radius-card);
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            text-align: center;
+            scroll-snap-align: start;
+            transition: 0.4s;
+            cursor: default;
+            position: relative;
+        }
+        .timeline-event:hover {
+            transform: translateY(-4px);
+            border-color: rgba(76, 201, 240, 0.08);
+        }
+        .timeline-event .t-time {
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            color: var(--text-muted);
+        }
+        .timeline-event .t-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin: 4px 0;
+        }
+        .timeline-event .t-desc {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+        }
+        .timeline-event .t-glow {
+            position: absolute;
+            top: -2px;
+            left: 20%;
+            width: 60%;
+            height: 2px;
+            border-radius: 4px;
+            background: linear-gradient(90deg, var(--rainbow-1), var(--rainbow-7));
+            opacity: 0.3;
+        }
+
+        /* ==============================================================
+               PROTOCOL LIBRARY – Scrollable Cards
+            ============================================================== */
+        .library-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+            margin-top: 30px;
+        }
+        .library-card {
+            padding: 20px 18px;
+            border-radius: var(--radius-card);
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            transition: 0.4s;
+            cursor: default;
+        }
+        .library-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(76, 201, 240, 0.06);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+        }
+        .library-card .l-icon {
+            font-size: 1.6rem;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .library-card .l-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .library-card .l-desc {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+        .library-card .l-meta {
+            font-size: 0.6rem;
+            color: var(--lavender);
+            font-family: var(--font-mono);
+            margin-top: 6px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .library-card .l-meta span {
+            background: rgba(199, 125, 255, 0.04);
+            padding: 2px 10px;
+            border-radius: 20px;
+            border: 1px solid rgba(199, 125, 255, 0.04);
+        }
+
+        /* ==============================================================
+               THEME MODES
+            ============================================================== */
+        .theme-modes {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+        .theme-btn {
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 0.65rem;
+            font-weight: 500;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: 0.4s;
+            font-family: var(--font-body);
+        }
+        .theme-btn:hover {
+            border-color: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+        .theme-btn.active {
+            border-color: var(--electric-cyan);
+            color: var(--electric-cyan);
+            background: rgba(76, 201, 240, 0.04);
+        }
+
+        /* ==============================================================
+               FOOTER – Rainbow Divider
+            ============================================================== */
+        footer {
+            padding: 40px 60px 30px;
+            background: var(--soft-black);
+            border-top: 1px solid rgba(255, 255, 255, 0.02);
+        }
+        footer .rainbow-divider {
+            height: 2px;
+            border-radius: 4px;
+            background: linear-gradient(90deg, var(--rainbow-1), var(--rainbow-2), var(--rainbow-3), var(--rainbow-4), var(
+                        --rainbow-5), var(--rainbow-6), var(--rainbow-7));
+            margin-bottom: 24px;
+            opacity: 0.2;
+        }
+        footer .footer-grid {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 24px;
+        }
+        footer .brand {
+            font-weight: 700;
+            font-size: 1.1rem;
+            background: linear-gradient(90deg, var(--rainbow-1), var(--rainbow-7));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        footer .footer-links {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        footer .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.75rem;
+            transition: 0.3s;
+        }
+        footer .footer-links a:hover {
+            color: var(--electric-cyan);
+        }
+        footer .footer-bottom {
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.02);
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        /* ==============================================================
+               RESPONSIVE
+            ============================================================== */
+        @media (max-width: 1024px) {
+            .hero-split {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            .hero-left {
+                max-width: 100%;
+            }
+            .hero-desc {
+                max-width: 100%;
+                margin-left: auto;
+                margin-right: auto;
+            }
+            .hero-actions {
+                justify-content: center;
+            }
+            .hero-right {
+                min-height: 300px;
+            }
+            .hero-right canvas {
+                height: 300px;
+            }
+            .hero-title {
+                font-size: 3.2rem;
+            }
+            section {
+                padding: 60px 30px 40px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-dock-right {
+                right: 10px;
+                padding: 8px 4px;
+                gap: 4px;
+                border-radius: 30px;
+            }
+            .nav-dock-right a {
+                width: 32px;
+                height: 32px;
+                font-size: 0.8rem;
+            }
+            .nav-dock-right a .label {
+                display: none;
+            }
+            .hero-title {
+                font-size: 2.6rem;
+            }
+            section {
+                padding: 40px 16px 30px;
+            }
+            .section-title {
+                font-size: 2rem;
+            }
+            .protocol-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .comparison-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .gauge-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .library-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .osi-layer {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            .osi-layer .layer-protocols {
+                width: 100%;
+                margin-left: 50px;
+            }
+            .hero-right {
+                min-height: 200px;
+            }
+            .hero-right canvas {
+                height: 200px;
+            }
+            footer {
+                padding: 30px 20px 20px;
+            }
+            footer .footer-grid {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+            .ai-panel {
+                padding: 20px;
+            }
+            .timeline-event {
+                flex: 0 0 130px;
+            }
+            #flow-visualizer canvas {
+                height: 200px;
+            }
+            #analytics canvas {
+                height: 200px;
+            }
+            #packet-journey canvas {
+                height: 180px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-title {
+                font-size: 2rem;
+            }
+            .hero-badge {
+                font-size: 0.5rem;
+                padding: 3px 12px;
+            }
+            .protocol-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+            .gauge-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .library-grid {
+                grid-template-columns: 1fr;
+            }
+            .gauge-item canvas {
+                width: 90px;
+                height: 90px;
+            }
+            .nav-dock-right {
+                right: 6px;
+                padding: 6px 3px;
+            }
+            .nav-dock-right a {
+                width: 28px;
+                height: 28px;
+                font-size: 0.65rem;
+            }
+            .btn-primary,
+            .btn-secondary {
+                padding: 10px 24px;
+                font-size: 0.75rem;
+            }
+            .theme-btn {
+                padding: 6px 14px;
+                font-size: 0.55rem;
+            }
+        }
+
+        /* ==============================================================
+               REDUCED MOTION
+            ============================================================== */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            .loader-spectrum-ring {
+                animation: none !important;
+            }
+            .loader-prism .crystal {
+                animation: none !important;
+            }
+            .section-title {
+                animation: none !important;
+            }
+            .protocol-tile .stream {
+                animation: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+    CURSOR
+    ============================================================ -->
+    <div class="cursor-orb" id="cursorOrb"></div>
+    <div class="cursor-dot" id="cursorDot"></div>
+
+    <!-- ============================================================
+    LOADING – Crystal Prism
+    ============================================================ -->
+    <div id="loader">
+        <div class="loader-prism">
+            <div class="crystal"></div>
+        </div>
+        <div class="loader-logo">PrismPulse</div>
+        <div class="loader-sub">Protocol Intelligence Studio</div>
+        <div class="loader-steps" id="loaderSteps">
+            <span class="step active">Initializing Spectrum...</span>
+            <span class="step">Detecting Signals...</span>
+            <span class="step">Separating Protocol Layers...</span>
+            <span class="step">Rendering Intelligence...</span>
+            <span class="step">Studio Ready.</span>
+        </div>
+        <div class="loader-spectrum-ring"></div>
+    </div>
+
+    <!-- ============================================================
+    RIGHT NAVIGATION DOCK
+    ============================================================ -->
+    <nav class="nav-dock-right" id="navDock" aria-label="Main navigation">
+        <a href="#hero" class="active" data-section="hero"><span class="icon">◈</span><span class="label">Studio</span></a>
+        <a href="#protocols" data-section="protocols"><span class="icon">◉</span><span class="label">Protocols</span></a>
+        <a href="#flow-visualizer" data-section="flow-visualizer"><span class="icon">◐</span><span class="label">Flow</span></a>
+        <a href="#layers" data-section="layers"><span class="icon">◌</span><span class="label">Layers</span></a>
+        <a href="#packet-journey" data-section="packet-journey"><span class="icon">◍</span><span class="label">Journey</span></a>
+        <a href="#comparison" data-section="comparison"><span class="icon">◫</span><span class="label">Compare</span></a>
+        <a href="#statistics" data-section="statistics"><span class="icon">◬</span><span class="label">Stats</span></a>
+        <a href="#analytics" data-section="analytics"><span class="icon">◑</span><span class="label">Analytics</span></a>
+        <a href="#library" data-section="library"><span class="icon">✦</span><span class="label">Library</span></a>
+    </nav>
+
+    <!-- ============================================================
+    HERO – Split Screen
+    ============================================================ -->
+    <section id="hero">
+        <canvas id="heroBg"></canvas>
+        <div class="hero-split">
+            <div class="hero-left">
+                <div class="hero-badge">✦ Protocol Intelligence Studio</div>
+                <h1 class="hero-title"><span class="gradient">PrismPulse</span></h1>
+                <p class="hero-sub">Digital Protocol Visualization</p>
+                <p class="hero-desc">Separating complex network communications into colorful, understandable light streams — where every protocol becomes a unique animated experience.</p>
+                <div class="hero-actions">
+                    <a href="#protocols" class="btn-primary">⟳ Explore Protocols</a>
+                    <a href="#flow-visualizer" class="btn-secondary">View Flow →</a>
+                </div>
+            </div>
+            <div class="hero-right">
+                <canvas id="prismCanvas"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+    PROTOCOL EXPLORER – Colorful Tiles
+    ============================================================ -->
+    <section id="protocols" style="background:rgba(22,22,29,0.4);">
+        <div class="section-label">◉ Protocol Explorer</div>
+        <h2 class="section-title">Colorful <span style="background:linear-gradient(135deg,var(--magenta),var(--electric-cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Spectrum</span></h2>
+        <p class="section-desc">Each protocol has its own personality — a unique animated light stream.</p>
+        <div class="protocol-grid">
+            <div class="protocol-tile" data-protocol="HTTP"><span class="icon">🌐</span><div class="name">HTTP</div><div class="port">Port 80</div><div class="stream"></div></div>
+            <div class="protocol-tile" data-protocol="HTTPS"><span class="icon">🔒</span><div class="name">HTTPS</div><div class="port">Port 443</div><div class="stream"></div></div>
+            <div class="protocol-tile" data-protocol="SSH"><span class="icon">🔑</span><div class="name">SSH</div><div class="port">Port 22</div><div class="stream"></div></div>
+            <div class="protocol-tile" data-protocol="DNS"><span class="icon">🔍</span><div class="name">DNS</div><div class="port">Port 53</div><div class="stream"></div></div>
+            <div class="protocol-tile" data-protocol="FTP"><span class="icon">📁</span><div class="name">FTP</div><div class="port">Port 21</div><div class="stream"></div></div>
+            <div class="protocol-tile" data-protocol="SMTP"><span class="icon">✉️</span><div class="name">SMTP</div><div class="port">Port 25</div><div class="stream"></div></div>
+            <div class="protocol-tile" data-protocol="TCP"><span class="icon">🔗</span><div class="name">TCP</div><div class="port">Core</div><div class="stream"></div></div>
+            <div class="protocol-tile" data-protocol="UDP"><span class="icon">⚡</span><div class="name">UDP</div><div class="port">Core</div><div class="stream"></div></div>
+            <div class="protocol-tile" data-protocol="ICMP"><span class="icon">📡</span><div class="name">ICMP</div><div class="port">Core</div><div class="stream"></div></div>
+            <div class="protocol-tile" data-protocol="MQTT"><span class="icon">📶</span><div class="name">MQTT</div><div class="port">Port 1883</div><div class="stream"></div></div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+    LIVE FLOW VISUALIZER – Ribbon Animation
+    ============================================================ -->
+    <section id="flow-visualizer">
+        <div class="section-label">◐ Live Flow</div>
+        <h2 class="section-title">Ribbon <span style="background:linear-gradient(135deg,var(--rainbow-3),var(--rainbow-5));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Visualizer</span></h2>
+        <p class="section-desc">Protocols become flowing ribbons — each with unique width, speed, and color.</p>
+        <canvas id="flowCanvas"></canvas>
+    </section>
+
+    <!-- ============================================================
+    LAYER BREAKDOWN – OSI Layers
+    ============================================================ -->
+    <section id="layers" style="background:rgba(22,22,29,0.4);">
+        <div class="section-label">◌ Layer Breakdown</div>
+        <h2 class="section-title">OSI <span style="background:linear-gradient(135deg,var(--lavender),var(--electric-cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Model</span></h2>
+        <p class="section-desc">Floating transparent sheets — protocols move between layers.</p>
+        <div class="osi-container">
+            <div class="osi-layer"><span class="layer-num">L7</span><span class="layer-name">Application</span><span class="layer-color" style="background:var(--rainbow-1);"></span><span class="layer-protocols">HTTP, SMTP, FTP, DNS</span></div>
+            <div class="osi-layer"><span class="layer-num">L6</span><span class="layer-name">Presentation</span><span class="layer-color" style="background:var(--rainbow-2);"></span><span class="layer-protocols">SSL/TLS, JPEG, MPEG</span></div>
+            <div class="osi-layer"><span class="layer-num">L5</span><span class="layer-name">Session</span><span class="layer-color" style="background:var(--rainbow-3);"></span><span class="layer-protocols">NetBIOS, RPC, PPTP</span></div>
+            <div class="osi-layer"><span class="layer-num">L4</span><span class="layer-name">Transport</span><span class="layer-color" style="background:var(--rainbow-4);"></span><span class="layer-protocols">TCP, UDP, SCTP</span></div>
+            <div class="osi-layer"><span class="layer-num">L3</span><span class="layer-name">Network</span><span class="layer-color" style="background:var(--rainbow-5);"></span><span class="layer-protocols">IP, ICMP, IGMP</span></div>
+            <div class="osi-layer"><span class="layer-num">L2</span><span class="layer-name">Data Link</span><span class="layer-color" style="background:var(--rainbow-6);"></span><span class="layer-protocols">Ethernet, PPP, MAC</span></div>
+            <div class="osi-layer"><span class="layer-num">L1</span><span class="layer-name">Physical</span><span class="layer-color" style="background:var(--rainbow-7);"></span><span class="layer-protocols">USB, Ethernet, Fiber</span></div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+    PACKET JOURNEY – Animated Path
+    ============================================================ -->
+    <section id="packet-journey">
+        <div class="section-label">◍ Packet Journey</div>
+        <h2 class="section-title">Cinematic <span style="background:linear-gradient(135deg,var(--rainbow-6),var(--magenta));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Path</span></h2>
+        <p class="section-desc">A glowing orb travels through the OSI layers — cinematic transitions.</p>
+        <canvas id="journeyCanvas"></canvas>
+    </section>
+
+    <!-- ============================================================
+    PROTOCOL COMPARISON – 3D Cards
+    ============================================================ -->
+    <section id="comparison" style="background:rgba(22,22,29,0.4);">
+        <div class="section-label">◫ Protocol Comparison</div>
+        <h2 class="section-title">3D <span style="background:linear-gradient(135deg,var(--electric-cyan),var(--lavender));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Cards</span></h2>
+        <p class="section-desc">Hover to rotate — each card reveals protocol intelligence.</p>
+        <div class="comparison-grid">
+            <div class="compare-card"><div class="c-name" style="color:var(--electric-cyan);">HTTP</div><div class="c-port">Port 80</div><div class="c-layer">Application</div><div class="c-security">🔓 Unencrypted</div><div class="c-popularity"><div class="fill" style="width:92%;"></div></div></div>
+            <div class="compare-card"><div class="c-name" style="color:#FFD700;">HTTPS</div><div class="c-port">Port 443</div><div class="c-layer">Application</div><div class="c-security">🔒 Encrypted (TLS)</div><div class="c-popularity"><div class="fill" style="width:88%;"></div></div></div>
+            <div class="compare-card"><div class="c-name" style="color:var(--lavender);">SSH</div><div class="c-port">Port 22</div><div class="c-layer">Application</div><div class="c-security">🔒 Encrypted</div><div class="c-popularity"><div class="fill" style="width:75%;"></div></div></div>
+            <div class="compare-card"><div class="c-name" style="color:var(--rainbow-4);">DNS</div><div class="c-port">Port 53</div><div class="c-layer">Application</div><div class="c-security">🔓 Mostly Unencrypted</div><div class="c-popularity"><div class="fill" style="width:68%;"></div></div></div>
+            <div class="compare-card"><div class="c-name" style="color:var(--rainbow-2);">FTP</div><div class="c-port">Port 21</div><div class="c-layer">Application</div><div class="c-security">🔓 Plaintext</div><div class="c-popularity"><div class="fill" style="width:45%;"></div></div></div>
+            <div class="compare-card"><div class="c-name" style="color:var(--magenta);">SMTP</div><div class="c-port">Port 25</div><div class="c-layer">Application</div><div class="c-security">🔓 Plaintext</div><div class="c-popularity"><div class="fill" style="width:52%;"></div></div></div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+    STATISTICS – Circular Gauges
+    ============================================================ -->
+    <section id="statistics">
+        <div class="section-label">◬ Statistics</div>
+        <h2 class="section-title">Liquid <span style="background:linear-gradient(135deg,var(--rainbow-3),var(--magenta));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Gauges</span></h2>
+        <p class="section-desc">Animated circular gauges filled with colorful liquid.</p>
+        <div class="gauge-grid">
+            <div class="gauge-item"><canvas id="gauge1" width="120" height="120"></canvas><div class="g-value" id="gVal1">87%</div><div class="g-label">Encrypted Traffic</div></div>
+            <div class="gauge-item"><canvas id="gauge2" width="120" height="120"></canvas><div class="g-value" id="gVal2">94%</div><div class="g-label">Service Uptime</div></div>
+            <div class="gauge-item"><canvas id="gauge3" width="120" height="120"></canvas><div class="g-value" id="gVal3">62%</div><div class="g-label">Protocol Mix</div></div>
+            <div class="gauge-item"><canvas id="gauge4" width="120" height="120"></canvas><div class="g-value" id="gVal4">28ms</div><div class="g-label">Avg Latency</div></div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+    ANALYTICS – Chord/Flow Diagrams
+    ============================================================ -->
+    <section id="analytics" style="background:rgba(22,22,29,0.4);">
+        <div class="section-label">◑ Analytics</div>
+        <h2 class="section-title">Chord &amp; <span style="background:linear-gradient(135deg,var(--rainbow-5),var(--rainbow-1));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Flow</span></h2>
+        <p class="section-desc">Radial diagrams, chord visualizations, and bubble clusters.</p>
+        <canvas id="analyticsCanvas"></canvas>
+    </section>
+
+    <!-- ============================================================
+    AI INSIGHT PANEL
+    ============================================================ -->
+    <section id="ai" style="background:var(--soft-black);">
+        <div class="section-label">✦ AI Intelligence</div>
+        <h2 class="section-title">Protocol <span style="background:linear-gradient(135deg,var(--lavender),var(--electric-cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Insights</span></h2>
+        <p class="section-desc">AI-generated analysis of protocol behavior and trends.</p>
+        <div class="ai-panel">
+            <div class="ai-content" id="aiContent"><span class="cursor"></span></div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+    TIMELINE – Rainbow Path
+    ============================================================ -->
+    <section id="timeline" style="background:rgba(22,22,29,0.4);">
+        <div class="section-label">◌ Timeline</div>
+        <h2 class="section-title">Rainbow <span style="background:linear-gradient(90deg,var(--rainbow-1),var(--rainbow-7));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Path</span></h2>
+        <p class="section-desc">Events become glowing crystals along a horizontal spectrum.</p>
+        <div class="timeline-rainbow">
+            <div class="timeline-event"><div class="t-glow"></div><div class="t-time">12:34:21</div><div class="t-title">HTTP/3</div><div class="t-desc">Adoption surge</div></div>
+            <div class="timeline-event"><div class="t-glow"></div><div class="t-time">12:34:19</div><div class="t-title">TLS 1.3</div><div class="t-desc">Widespread rollout</div></div>
+            <div class="timeline-event"><div class="t-glow"></div><div class="t-time">12:34:17</div><div class="t-title">DNS-over-HTTPS</div><div class="t-desc">Privacy shift</div></div>
+            <div class="timeline-event"><div class="t-glow"></div><div class="t-time">12:34:15</div><div class="t-title">IPv6</div><div class="t-desc">18.4% adoption</div></div>
+            <div class="timeline-event"><div class="t-glow"></div><div class="t-time">12:34:13</div><div class="t-title">QUIC</div><div class="t-desc">Protocol evolution</div></div>
+            <div class="timeline-event"><div class="t-glow"></div><div class="t-time">12:34:11</div><div class="t-title">MQTT 5.0</div><div class="t-desc">IoT expansion</div></div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+    PROTOCOL LIBRARY – Scrollable Cards
+    ============================================================ -->
+    <section id="library" style="background:var(--soft-black);">
+        <div class="section-label">✦ Protocol Library</div>
+        <h2 class="section-title">Digital <span style="background:linear-gradient(135deg,var(--magenta),var(--electric-cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Reference</span></h2>
+        <p class="section-desc">Scrollable colorful cards — each protocol with description and metadata.</p>
+        <div class="library-grid">
+            <div class="library-card"><span class="l-icon">🌐</span><div class="l-name">HTTP</div><div class="l-desc">HyperText Transfer Protocol</div><div class="l-meta"><span>Application</span><span>Port 80</span><span>Unencrypted</span></div></div>
+            <div class="library-card"><span class="l-icon">🔒</span><div class="l-name">HTTPS</div><div class="l-desc">HTTP over TLS/SSL</div><div class="l-meta"><span>Application</span><span>Port 443</span><span>Encrypted</span></div></div>
+            <div class="library-card"><span class="l-icon">🔑</span><div class="l-name">SSH</div><div class="l-desc">Secure Shell Protocol</div><div class="l-meta"><span>Application</span><span>Port 22</span><span>Encrypted</span></div></div>
+            <div class="library-card"><span class="l-icon">🔍</span><div class="l-name">DNS</div><div class="l-desc">Domain Name System</div><div class="l-meta"><span>Application</span><span>Port 53</span><span>Plaintext</span></div></div>
+            <div class="library-card"><span class="l-icon">📁</span><div class="l-name">FTP</div><div class="l-desc">File Transfer Protocol</div><div class="l-meta"><span>Application</span><span>Port 21</span><span>Plaintext</span></div></div>
+            <div class="library-card"><span class="l-icon">✉️</span><div class="l-name">SMTP</div><div class="l-desc">Simple Mail Transfer</div><div class="l-meta"><span>Application</span><span>Port 25</span><span>Plaintext</span></div></div>
+            <div class="library-card"><span class="l-icon">🔗</span><div class="l-name">TCP</div><div class="l-desc">Transmission Control</div><div class="l-meta"><span>Transport</span><span>Core</span><span>Reliable</span></div></div>
+            <div class="library-card"><span class="l-icon">⚡</span><div class="l-name">UDP</div><div class="l-desc">User Datagram Protocol</div><div class="l-meta"><span>Transport</span><span>Core</span><span>Best-effort</span></div></div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+    THEME MODES
+    ============================================================ -->
+    <section id="themes" style="background:rgba(22,22,29,0.4);">
+        <div class="section-label">✦ Theme Studio</div>
+        <h2 class="section-title">Color <span style="background:linear-gradient(135deg,var(--rainbow-1),var(--rainbow-7));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Modes</span></h2>
+        <p class="section-desc">Switch between spectrum, aurora, galaxy, sunset, crystal, and neon bloom.</p>
+        <div class="theme-modes">
+            <button class="theme-btn active" data-theme="spectrum">🌈 Spectrum</button>
+            <button class="theme-btn" data-theme="aurora">🌌 Aurora</button>
+            <button class="theme-btn" data-theme="galaxy">🌠 Galaxy</button>
+            <button class="theme-btn" data-theme="sunset">🌅 Sunset</button>
+            <button class="theme-btn" data-theme="crystal">💎 Crystal</button>
+            <button class="theme-btn" data-theme="neon">💜 Neon Bloom</button>
+        </div>
+    </section>
+
+    <!-- ============================================================
+    FOOTER – Rainbow Divider
+    ============================================================ -->
+    <footer>
+        <div class="rainbow-divider"></div>
+        <div class="footer-grid">
+            <div>
+                <div class="brand">PrismPulse</div>
+                <div style="color:var(--text-muted); font-size:0.7rem; margin-top:4px;">Protocol Intelligence Studio</div>
+            </div>
+            <div class="footer-links">
+                <a href="#">Documentation</a>
+                <a href="#">Examples</a>
+                <a href="#">Gallery</a>
+                <a href="#">GitHub</a>
+                <a href="#">License</a>
+                <a href="#">Contact</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            ⚠️ Educational visualization · No real network traffic analysis · Designed by Raj Gautam
+        </div>
+    </footer>
+
+    <!-- ============================================================
+    JAVASCRIPT
+    ============================================================ -->
+    <script>
+        // ============================================================
+        // LOADING – Crystal Prism
+        // ============================================================
+        (function loader() {
+            const steps = document.querySelectorAll('#loaderSteps .step');
+            const loaderEl = document.getElementById('loader');
+            let stepIdx = 0;
+            let progress = 0;
+
+            function update() {
+                if (progress < 100) {
+                    progress += 0.8 + Math.random() * 0.6;
+                    if (progress > 100) progress = 100;
+                    const idx = Math.min(Math.floor(progress / 20), steps.length - 1);
+                    if (idx !== stepIdx) {
+                        stepIdx = idx;
+                        steps.forEach((s, i) => {
+                            s.className = 'step';
+                            if (i < idx) s.className = 'step done';
+                            else if (i === idx) s.className = 'step active';
+                        });
+                    }
+                    setTimeout(update, 25 + Math.random() * 20);
+                } else {
+                    steps.forEach(s => s.className = 'step done');
+                    setTimeout(() => {
+                        loaderEl.classList.add('hidden');
+                        document.body.style.cursor = 'default';
+                    }, 500);
+                }
+            }
+            update();
+        })();
+
+        // ============================================================
+        // CURSOR – Light Orb
+        // ============================================================
+        (function cursor() {
+            const orb = document.getElementById('cursorOrb');
+            const dot = document.getElementById('cursorDot');
+            let mx = -1000,
+                my = -1000;
+
+            document.addEventListener('mousemove', (e) => {
+                mx = e.clientX;
+                my = e.clientY;
+                orb.style.left = mx + 'px';
+                orb.style.top = my + 'px';
+                dot.style.left = mx + 'px';
+                dot.style.top = my + 'px';
+            });
+            document.addEventListener('mouseleave', () => {
+                orb.style.opacity = '0';
+                dot.style.opacity = '0';
+            });
+            document.addEventListener('mouseenter', () => {
+                orb.style.opacity = '1';
+                dot.style.opacity = '1';
+            });
+
+            document.querySelectorAll('.protocol-tile, .compare-card, .library-card, .timeline-event, .btn-primary, .btn-secondary')
+                .forEach(el => {
+                    el.addEventListener('mouseenter', () => {
+                        orb.style.width = '220px';
+                        orb.style.height = '220px';
+                        orb.style.background =
+                            'radial-gradient(circle at center, rgba(247,37,133,0.08), transparent 70%)';
+                        dot.style.width = '10px';
+                        dot.style.height = '10px';
+                        dot.style.background = 'var(--magenta)';
+                        dot.style.boxShadow = '0 0 40px var(--magenta), 0 0 100px rgba(247,37,133,0.15)';
+                    });
+                    el.addEventListener('mouseleave', () => {
+                        orb.style.width = '160px';
+                        orb.style.height = '160px';
+                        orb.style.background =
+                            'radial-gradient(circle at center, rgba(76,201,240,0.06), transparent 70%)';
+                        dot.style.width = '6px';
+                        dot.style.height = '6px';
+                        dot.style.background = 'var(--electric-cyan)';
+                        dot.style.boxShadow = '0 0 30px var(--electric-cyan), 0 0 80px rgba(76,201,240,0.15)';
+                    });
+                });
+        })();
+
+        // ============================================================
+        // NAVIGATION – Scroll & Active
+        // ============================================================
+        (function nav() {
+            const links = document.querySelectorAll('.nav-dock-right a');
+            const sections = document.querySelectorAll('section[id]');
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const id = entry.target.id;
+                        links.forEach(link => {
+                            link.classList.remove('active');
+                            if (link.dataset.section === id) link.classList.add('active');
+                        });
+                    }
+                });
+            }, { threshold: 0.25, rootMargin: '0px 0px -80px 0px' });
+            sections.forEach(s => observer.observe(s));
+
+            links.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                });
+            });
+        })();
+
+        // ============================================================
+        // HERO BACKGROUND – Aurora + Liquid Gradients
+        // ============================================================
+        (function heroBg() {
+            const canvas = document.getElementById('heroBg');
+            const ctx = canvas.getContext('2d');
+            let W, H;
+
+            function resize() {
+                const rect = canvas.parentElement.getBoundingClientRect();
+                canvas.width = rect.width;
+                canvas.height = rect.height;
+                W = canvas.width;
+                H = canvas.height;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            const waves = [];
+            for (let i = 0; i < 5; i++) {
+                waves.push({
+                    amplitude: 30 + Math.random() * 50,
+                    frequency: 0.008 + Math.random() * 0.006,
+                    speed: 0.008 + Math.random() * 0.008,
+                    phase: Math.random() * 2 * Math.PI,
+                    y: Math.random() * H,
+                    color: `hsla(${240 + Math.random() * 120}, 80%, 60%, 0.04)`
+                });
+            }
+
+            let t = 0;
+
+            function draw() {
+                t += 0.005;
+                ctx.clearRect(0, 0, W, H);
+
+                // Liquid gradient background
+                const grad = ctx.createLinearGradient(0, 0, W, H);
+                grad.addColorStop(0, 'rgba(58, 12, 163, 0.15)');
+                grad.addColorStop(0.3, 'rgba(247, 37, 133, 0.08)');
+                grad.addColorStop(0.6, 'rgba(76, 201, 240, 0.06)');
+                grad.addColorStop(1, 'rgba(199, 125, 255, 0.10)');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, W, H);
+
+                // Aurora waves
+                waves.forEach((w, idx) => {
+                    ctx.beginPath();
+                    for (let x = 0; x < W; x += 2) {
+                        const y = w.y + w.amplitude * Math.sin(x * w.frequency + t * w.speed + w.phase);
+                        if (x === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.strokeStyle = w.color;
+                    ctx.lineWidth = 2 + Math.sin(t * 0.5 + idx) * 1;
+                    ctx.stroke();
+                });
+
+                // Glowing particles
+                for (let i = 0; i < 40; i++) {
+                    const x = (Math.sin(t * 0.003 + i * 1.7) * 0.5 + 0.5) * W;
+                    const y = (Math.cos(t * 0.004 + i * 2.3) * 0.5 + 0.5) * H;
+                    const r = 1 + Math.sin(t * 0.5 + i) * 0.5;
+                    const alpha = 0.1 + 0.1 * Math.sin(t * 0.3 + i);
+                    ctx.fillStyle = `rgba(199, 125, 255, ${alpha})`;
+                    ctx.shadowColor = 'rgba(199,125,255,0.05)';
+                    ctx.shadowBlur = 20;
+                    ctx.beginPath();
+                    ctx.arc(x, y, r, 0, 2 * Math.PI);
+                    ctx.fill();
+                }
+                ctx.shadowBlur = 0;
+
+                requestAnimationFrame(draw);
+            }
+            draw();
+        })();
+
+        // ============================================================
+        // HERO PRISM – Refraction Simulation
+        // ============================================================
+        (function prism() {
+            const canvas = document.getElementById('prismCanvas');
+            const ctx = canvas.getContext('2d');
+            let W, H;
+
+            function resize() {
+                const rect = canvas.parentElement.getBoundingClientRect();
+                canvas.width = rect.width || 500;
+                canvas.height = rect.height || 400;
+                W = canvas.width;
+                H = canvas.height;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            let mouseX = W / 2,
+                mouseY = H / 2;
+            let t = 0;
+
+            canvas.addEventListener('mousemove', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                mouseX = e.clientX - rect.left;
+                mouseY = e.clientY - rect.top;
+            });
+
+            const colors = ['#FF6B6B', '#FF9F43', '#FECA57', '#48DBFB', '#0ABDE3', '#A29BFE', '#FD79A8'];
+
+            function draw() {
+                t += 0.008;
+                ctx.clearRect(0, 0, W, H);
+
+                const cx = W / 2,
+                    cy = H / 2;
+
+                // Prism shape (triangle)
+                const prismW = Math.min(W, H) * 0.3;
+                const prismH = Math.min(W, H) * 0.4;
+                const points = [
+                    [cx, cy - prismH * 0.4],
+                    [cx - prismW * 0.5, cy + prismH * 0.6],
+                    [cx + prismW * 0.5, cy + prismH * 0.6]
+                ];
+
+                // Light beam (entering from top-left)
+                const beamAngle = -0.6 + (mouseX / W) * 0.4;
+                const beamLen = Math.min(W, H) * 0.8;
+                const bx1 = cx - beamLen * 0.5 * Math.cos(beamAngle) - 40;
+                const by1 = cy - beamLen * 0.5 * Math.sin(beamAngle) - 40;
+                const bx2 = cx + beamLen * 0.5 * Math.cos(beamAngle) + 40;
+                const by2 = cy + beamLen * 0.5 * Math.sin(beamAngle) + 40;
+
+                // White light beam (entering)
+                const grad = ctx.createLinearGradient(bx1, by1, bx2, by2);
+                grad.addColorStop(0, 'rgba(255,255,255,0.02)');
+                grad.addColorStop(0.3, 'rgba(255,255,255,0.12)');
+                grad.addColorStop(0.7, 'rgba(255,255,255,0.12)');
+                grad.addColorStop(1, 'rgba(255,255,255,0.02)');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.moveTo(bx1, by1);
+                ctx.lineTo(bx1 + 60 * Math.sin(beamAngle), by1 - 60 * Math.cos(beamAngle));
+                ctx.lineTo(bx2 + 60 * Math.sin(beamAngle), by2 - 60 * Math.cos(beamAngle));
+                ctx.lineTo(bx2, by2);
+                ctx.closePath();
+                ctx.fill();
+
+                // Prism fill with subtle gradient
+                ctx.beginPath();
+                ctx.moveTo(points[0][0], points[0][1]);
+                ctx.lineTo(points[1][0], points[1][1]);
+                ctx.lineTo(points[2][0], points[2][1]);
+                ctx.closePath();
+                const prismGrad = ctx.createLinearGradient(cx - prismW * 0.3, cy, cx + prismW * 0.3, cy);
+                prismGrad.addColorStop(0, 'rgba(255,255,255,0.04)');
+                prismGrad.addColorStop(0.5, 'rgba(255,255,255,0.08)');
+                prismGrad.addColorStop(1, 'rgba(255,255,255,0.04)');
+                ctx.fillStyle = prismGrad;
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                // Rainbow rays exiting (refraction)
+                const exitX = points[0][0] + 8;
+                const exitY = points[0][1] + 8;
+                const spread = 0.3 + (mouseY / H) * 0.3;
+
+                colors.forEach((color, idx) => {
+                    const angle = beamAngle + 0.2 + (idx / colors.length) * spread * 1.2 - spread * 0.6;
+                    const len = Math.min(W, H) * 0.3 + Math.sin(t + idx) * 10;
+                    const rEndX = exitX + len * Math.cos(angle);
+                    const rEndY = exitY + len * Math.sin(angle);
+
+                    const grad2 = ctx.createLinearGradient(exitX, exitY, rEndX, rEndY);
+                    grad2.addColorStop(0, color + '66');
+                    grad2.addColorStop(0.3, color + '44');
+                    grad2.addColorStop(1, color + '00');
+                    ctx.strokeStyle = grad2;
+                    ctx.lineWidth = 4 + Math.sin(t * 0.5 + idx * 1.2) * 1.5;
+                    ctx.shadowColor = color + '33';
+                    ctx.shadowBlur = 20;
+                    ctx.beginPath();
+                    ctx.moveTo(exitX, exitY);
+                    ctx.lineTo(rEndX, rEndY);
+                    ctx.stroke();
+                    ctx.shadowBlur = 0;
+
+                    // Glow dots at end of rays
+                    if (Math.sin(t * 0.3 + idx * 0.8) > 0.5) {
+                        ctx.fillStyle = color + '44';
+                        ctx.shadowColor = color + '44';
+                        ctx.shadowBlur = 30;
+                        ctx.beginPath();
+                        ctx.arc(rEndX, rEndY, 3 + Math.sin(t + idx) * 1, 0, 2 * Math.PI);
+                        ctx.fill();
+                        ctx.shadowBlur = 0;
+                    }
+                });
+
+                // Inner glow of prism
+                const glowGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, prismW * 0.6);
+                glowGrad.addColorStop(0, 'rgba(255,255,255,0.04)');
+                glowGrad.addColorStop(1, 'rgba(255,255,255,0)');
+                ctx.fillStyle = glowGrad;
+                ctx.beginPath();
+                ctx.arc(cx, cy, prismW * 0.6, 0, 2 * Math.PI);
+                ctx.fill();
+
+                // Rainbow particles
+                for (let i = 0; i < 20; i++) {
+                    const angle = beamAngle + 0.2 + (i / 20) * spread * 1.2 - spread * 0.6 + Math.sin(t * 0.5 + i * 0.3) * 0.05;
+                    const dist = 20 + (i / 20) * Math.min(W, H) * 0.35 + Math.sin(t * 0.4 + i * 0.7) * 8;
+                    const px = exitX + dist * Math.cos(angle);
+                    const py = exitY + dist * Math.sin(angle);
+                    const col = colors[i % colors.length];
+                    const alpha = 0.2 + 0.15 * Math.sin(t * 0.6 + i * 0.5);
+                    ctx.fillStyle = col + Math.floor(alpha * 60).toString(16).padStart(2, '0');
+                    ctx.shadowColor = col + '22';
+                    ctx.shadowBlur = 15;
+                    ctx.beginPath();
+                    ctx.arc(px, py, 1.5 + Math.sin(t + i) * 0.5, 0, 2 * Math.PI);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                }
+
+                requestAnimationFrame(draw);
+            }
+            draw();
+
+            window.addEventListener('resize', resize);
+        })();
+
+        // ============================================================
+        // LIVE FLOW VISUALIZER – Ribbon Animation
+        // ============================================================
+        (function flowVisualizer() {
+            const canvas = document.getElementById('flowCanvas');
+            const ctx = canvas.getContext('2d');
+            let W, H;
+
+            function resize() {
+                const rect = canvas.parentElement.getBoundingClientRect();
+                canvas.width = rect.width || 800;
+                canvas.height = rect.height || 320;
+                W = canvas.width;
+                H = canvas.height;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            const ribbons = [
+                { color: '#4CC9F0', width: 28, speed: 0.015, phase: 0 },
+                { color: '#F72585', width: 22, speed: 0.025, phase: 1.2 },
+                { color: '#C77DFF', width: 18, speed: 0.02, phase: 2.5 },
+                { color: '#FFD700', width: 14, speed: 0.035, phase: 0.8 },
+                { color: '#FF6B6B', width: 10, speed: 0.045, phase: 3.0 },
+                { color: '#48DBFB', width: 20, speed: 0.01, phase: 1.8 },
+                { color: '#FD79A8', width: 16, speed: 0.03, phase: 0.3 },
+            ];
+
+            let t = 0;
+
+            function draw() {
+                t += 0.01;
+                ctx.clearRect(0, 0, W, H);
+
+                const centerY = H / 2;
+
+                ribbons.forEach((r, idx) => {
+                    const amplitude = 30 + idx * 6 + Math.sin(t * 0.2 + idx) * 8;
+                    const freq = 0.012 + idx * 0.003;
+                    const yOffset = (idx - (ribbons.length - 1) / 2) * (r.width + 4);
+
+                    ctx.beginPath();
+                    for (let x = 0; x <= W; x += 2) {
+                        const wave = amplitude * Math.sin(x * freq + t * r.speed + r.phase);
+                        const y = centerY + yOffset + wave * 0.5;
+                        if (x === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    // Width modulation
+                    const widthVar = r.width * (0.7 + 0.3 * Math.sin(t * 0.3 + idx));
+                    ctx.strokeStyle = r.color;
+                    ctx.lineWidth = widthVar;
+                    ctx.shadowColor = r.color + '44';
+                    ctx.shadowBlur = 30;
+                    ctx.stroke();
+                    ctx.shadowBlur = 0;
+
+                    // Glow overlay
+                    ctx.globalAlpha = 0.08;
+                    ctx.beginPath();
+                    for (let x = 0; x <= W; x += 2) {
+                        const wave = amplitude * Math.sin(x * freq + t * r.speed + r.phase);
+                        const y = centerY + yOffset + wave * 0.5;
+                        if (x === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.strokeStyle = r.color;
+                    ctx.lineWidth = widthVar + 20;
+                    ctx.shadowColor = r.color + '22';
+                    ctx.shadowBlur = 50;
+                    ctx.stroke();
+                    ctx.shadowBlur = 0;
+                    ctx.globalAlpha = 1;
+                });
+
+                requestAnimationFrame(draw);
+            }
+            draw();
+        })();
+
+        // ============================================================
+        // PACKET JOURNEY – Animated Orb
+        // ============================================================
+        (function packetJourney() {
+            const canvas = document.getElementById('journeyCanvas');
+            const ctx = canvas.getContext('2d');
+            let W, H;
+
+            function resize() {
+                const rect = canvas.parentElement.getBoundingClientRect();
+                canvas.width = rect.width || 800;
+                canvas.height = rect.height || 260;
+                W = canvas.width;
+                H = canvas.height;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            const layers = [
+                { name: 'Application', y: 0.12, color: '#FF6B6B' },
+                { name: 'Transport', y: 0.28, color: '#FF9F43' },
+                { name: 'Network', y: 0.44, color: '#FECA57' },
+                { name: 'Data Link', y: 0.60, color: '#48DBFB' },
+                { name: 'Physical', y: 0.76, color: '#A29BFE' },
+            ];
+
+            let pos = 0;
+            let direction = 1;
+            let t = 0;
+
+            function draw() {
+                t += 0.008;
+                pos += direction * 0.008;
+                if (pos > 1) { pos = 0;
+                    direction = 1; }
+                if (pos < 0) { pos = 0;
+                    direction = 1; }
+
+                ctx.clearRect(0, 0, W, H);
+
+                // Background path (rainbow gradient line)
+                const grad = ctx.createLinearGradient(0, H * 0.7, W, H * 0.7);
+                grad.addColorStop(0, '#FF6B6B');
+                grad.addColorStop(0.2, '#FF9F43');
+                grad.addColorStop(0.4, '#FECA57');
+                grad.addColorStop(0.6, '#48DBFB');
+                grad.addColorStop(0.8, '#A29BFE');
+                grad.addColorStop(1, '#FD79A8');
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = 3;
+                ctx.shadowColor = 'rgba(255,255,255,0.05)';
+                ctx.shadowBlur = 20;
+                ctx.beginPath();
+                ctx.moveTo(30, H * 0.7);
+                ctx.lineTo(W - 30, H * 0.7);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+
+                // Layer markers
+                layers.forEach(l => {
+                    const x = 30 + l.y * (W - 60);
+                    ctx.fillStyle = l.color + '22';
+                    ctx.strokeStyle = l.color + '44';
+                    ctx.lineWidth = 0.5;
+                    ctx.beginPath();
+                    ctx.arc(x, H * 0.7, 6, 0, 2 * Math.PI);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = l.color + '66';
+                    ctx.font = '7px JetBrains Mono, monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(l.name, x, H * 0.7 - 16);
+                });
+
+                // Packet orb
+                const px = 30 + pos * (W - 60);
+                const py = H * 0.7 + 6 * Math.sin(t * 2 + pos * 4);
+
+                // Glow
+                const grad2 = ctx.createRadialGradient(px, py, 0, px, py, 30);
+                grad2.addColorStop(0, 'rgba(76, 201, 240, 0.3)');
+                grad2.addColorStop(0.5, 'rgba(199, 125, 255, 0.1)');
+                grad2.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = grad2;
+                ctx.beginPath();
+                ctx.arc(px, py, 30, 0, 2 * Math.PI);
+                ctx.fill();
+
+                // Orb core
+                const coreGrad = ctx.createRadialGradient(px - 4, py - 4, 0, px, py, 10);
+                coreGrad.addColorStop(0, '#FFFFFF');
+                coreGrad.addColorStop(0.3, '#4CC9F0');
+                coreGrad.addColorStop(0.7, '#C77DFF');
+                coreGrad.addColorStop(1, '#F72585');
+                ctx.fillStyle = coreGrad;
+                ctx.shadowColor = 'rgba(76,201,240,0.4)';
+                ctx.shadowBlur = 40;
+                ctx.beginPath();
+                ctx.arc(px, py, 10 + 2 * Math.sin(t * 3), 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                // Trail
+                for (let i = 1; i <= 8; i++) {
+                    const trailPos = pos - i * 0.015;
+                    if (trailPos < 0) break;
+                    const tx = 30 + trailPos * (W - 60);
+                    const ty = H * 0.7 + 6 * Math.sin(t * 2 + trailPos * 4);
+                    const alpha = 0.06 * (1 - i / 8);
+                    ctx.fillStyle = `rgba(76, 201, 240, ${alpha})`;
+                    ctx.beginPath();
+                    ctx.arc(tx, ty, 6 - i * 0.5, 0, 2 * Math.PI);
+                    ctx.fill();
+                }
+
+                // Label
+                ctx.fillStyle = 'rgba(255,255,255,0.08)';
+                ctx.font = '8px JetBrains Mono, monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('● Packet in transit', W / 2, 30);
+
+                requestAnimationFrame(draw);
+            }
+            draw();
+        })();
+
+        // ============================================================
+        // GAUGES – Circular Liquid Gauges
+        // ============================================================
+        (function gauges() {
+            const gaugeData = [
+                { id: 'gauge1', valId: 'gVal1', target: 87, current: 0, suffix: '%' },
+                { id: 'gauge2', valId: 'gVal2', target: 94, current: 0, suffix: '%' },
+                { id: 'gauge3', valId: 'gVal3', target: 62, current: 0, suffix: '%' },
+                { id: 'gauge4', valId: 'gVal4', target: 28, current: 0, suffix: 'ms' },
+            ];
+
+            const colors = ['#4CC9F0', '#F72585', '#C77DFF', '#FFD700'];
+
+            gaugeData.forEach((g, idx) => {
+                const canvas = document.getElementById(g.id);
+                const ctx = canvas.getContext('2d');
+                const valEl = document.getElementById(g.valId);
+                const color = colors[idx % colors.length];
+
+                function draw(progress) {
+                    const W = canvas.width,
+                        H = canvas.height;
+                    const cx = W / 2,
+                        cy = H / 2,
+                        r = W / 2 - 10;
+                    ctx.clearRect(0, 0, W, H);
+
+                    // Background ring
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+                    ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+                    ctx.lineWidth = 6;
+                    ctx.stroke();
+
+                    // Liquid fill (circular)
+                    const startAngle = -Math.PI / 2;
+                    const endAngle = startAngle + (progress / 100) * 2 * Math.PI;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, r, startAngle, endAngle);
+                    const grad = ctx.createLinearGradient(0, 0, W, H);
+                    grad.addColorStop(0, color);
+                    grad.addColorStop(0.5, '#FFFFFF');
+                    grad.addColorStop(1, color);
+                    ctx.strokeStyle = grad;
+                    ctx.lineWidth = 6;
+                    ctx.shadowColor = color + '44';
+                    ctx.shadowBlur = 25;
+                    ctx.stroke();
+                    ctx.shadowBlur = 0;
+
+                    // Glow dot at end
+                    const endX = cx + r * Math.cos(endAngle);
+                    const endY = cy + r * Math.sin(endAngle);
+                    ctx.beginPath();
+                    ctx.arc(endX, endY, 4, 0, 2 * Math.PI);
+                    ctx.fillStyle = color;
+                    ctx.shadowColor = color + '66';
+                    ctx.shadowBlur = 25;
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                }
+
+                let current = 0;
+                setInterval(() => {
+                    current += (g.target - current) * 0.04 + (Math.random() - 0.5) * 0.8;
+                    if (current < 0) current = 0;
+                    if (current > 100) current = 100;
+                    draw(current);
+                    if (idx === 3) {
+                        valEl.textContent = Math.round(current * 0.28 + 10) + 'ms';
+                    } else {
+                        valEl.textContent = Math.round(current) + '%';
+                    }
+                }, 80);
+            });
+        })();
+
+        // ============================================================
+        // ANALYTICS – Chord/Flow Diagram
+        // ============================================================
+        (function analytics() {
+            const canvas = document.getElementById('analyticsCanvas');
+            const ctx = canvas.getContext('2d');
+            let W, H;
+
+            function resize() {
+                const rect = canvas.parentElement.getBoundingClientRect();
+                canvas.width = rect.width || 800;
+                canvas.height = rect.height || 320;
+                W = canvas.width;
+                H = canvas.height;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            const nodes = [
+                { label: 'HTTP', color: '#4CC9F0', x: 0, y: 0 },
+                { label: 'HTTPS', color: '#FFD700', x: 0, y: 0 },
+                { label: 'SSH', color: '#C77DFF', x: 0, y: 0 },
+                { label: 'DNS', color: '#48DBFB', x: 0, y: 0 },
+                { label: 'FTP', color: '#FF9F43', x: 0, y: 0 },
+                { label: 'SMTP', color: '#F72585', x: 0, y: 0 },
+            ];
+            const nodeCount = nodes.length;
+            const radius = Math.min(W, H) * 0.3;
+            const cx = W / 2,
+                cy = H / 2;
+
+            nodes.forEach((n, i) => {
+                const angle = (i / nodeCount) * 2 * Math.PI - Math.PI / 2;
+                n.x = cx + radius * Math.cos(angle);
+                n.y = cy + radius * Math.sin(angle);
+            });
+
+            const connections = [
+                [0, 1, 0.8],
+                [0, 2, 0.6],
+                [0, 3, 0.5],
+                [1, 2, 0.7],
+                [1, 4, 0.4],
+                [2, 5, 0.5],
+                [3, 4, 0.3],
+                [3, 5, 0.4],
+                [4, 5, 0.3]
+            ];
+
+            let t = 0;
+
+            function draw() {
+                t += 0.005;
+                ctx.clearRect(0, 0, W, H);
+
+                // Background glow
+                const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius * 1.2);
+                grad.addColorStop(0, 'rgba(76, 201, 240, 0.02)');
+                grad.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, W, H);
+
+                // Connections
+                connections.forEach(([i, j, weight]) => {
+                    const n1 = nodes[i],
+                        n2 = nodes[j];
+                    const pulse = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * 0.5 + i + j));
+                    const alpha = 0.04 * weight * pulse;
+                    ctx.beginPath();
+                    ctx.moveTo(n1.x, n1.y);
+                    ctx.lineTo(n2.x, n2.y);
+                    ctx.strokeStyle = `rgba(199, 125, 255, ${alpha})`;
+                    ctx.lineWidth = 0.5 + 0.5 * weight * pulse;
+                    ctx.stroke();
+
+                    // Flow dots along connection
+                    const flowPos = (t * 0.03 + i * 0.1 + j * 0.05) % 1;
+                    const fx = n1.x + (n2.x - n1.x) * flowPos;
+                    const fy = n1.y + (n2.y - n1.y) * flowPos;
+                    ctx.fillStyle = `rgba(76, 201, 240, ${0.04 + 0.06 * pulse})`;
+                    ctx.shadowColor = 'rgba(76,201,240,0.05)';
+                    ctx.shadowBlur = 15;
+                    ctx.beginPath();
+                    ctx.arc(fx, fy, 2, 0, 2 * Math.PI);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                });
+
+                // Nodes
+                nodes.forEach((n, idx) => {
+                    const glow = 0.6 + 0.4 * Math.sin(t * 0.4 + idx);
+                    const r = 12 + 4 * glow;
+
+                    // Outer glow
+                    const grad2 = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, r * 2.5);
+                    grad2.addColorStop(0, n.color + '22');
+                    grad2.addColorStop(1, n.color + '00');
+                    ctx.fillStyle = grad2;
+                    ctx.beginPath();
+                    ctx.arc(n.x, n.y, r * 2.5, 0, 2 * Math.PI);
+                    ctx.fill();
+
+                    // Core
+                    ctx.fillStyle = n.color;
+                    ctx.shadowColor = n.color + '44';
+                    ctx.shadowBlur = 25;
+                    ctx.beginPath();
+                    ctx.arc(n.x, n.y, r * 0.6, 0, 2 * Math.PI);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+
+                    // Label
+                    ctx.fillStyle = 'rgba(255,255,255,0.4)';
+                    ctx.font = '8px JetBrains Mono, monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(n.label, n.x, n.y + r * 2.2);
+                });
+
+                requestAnimationFrame(draw);
+            }
+            draw();
+        })();
+
+        // ============================================================
+        // AI INSIGHT – Typing Animation
+        // ============================================================
+        (function aiInsight() {
+            const el = document.getElementById('aiContent');
+            const text =
+                'Protocol intelligence analysis reveals a significant shift toward encrypted communications, with HTTPS now accounting for 87% of web traffic. SSH remains the gold standard for secure remote access, while DNS-over-HTTPS adoption has grown 34% year-over-year. The transport layer continues to evolve, with QUIC emerging as a strong contender to TCP.';
+
+            let idx = 0;
+            let isWriting = true;
+
+            function writeNext() {
+                if (!isWriting) return;
+                if (idx < text.length) {
+                    el.innerHTML = text.substring(0, idx + 1) + '<span class="cursor"></span>';
+                    idx++;
+                    setTimeout(writeNext, 14 + Math.random() * 18);
+                } else {
+                    el.innerHTML = text + '<span class="cursor"></span>';
+                    isWriting = false;
+                    setInterval(() => {
+                        const cursor = el.querySelector('.cursor');
+                        if (cursor) {
+                            cursor.style.opacity = cursor.style.opacity === '0' ? '1' : '0';
+                        }
+                    }, 500);
+                }
+            }
+            setTimeout(writeNext, 800);
+        })();
+
+        // ============================================================
+        // THEME MODES
+        // ============================================================
+        (function themes() {
+            const btns = document.querySelectorAll('.theme-btn');
+            const themes = {
+                spectrum: {
+                    bg: 'var(--soft-black)',
+                    accent1: '#4CC9F0',
+                    accent2: '#F72585',
+                    accent3: '#C77DFF'
+                },
+                aurora: {
+                    bg: '#0A0A1A',
+                    accent1: '#00FF87',
+                    accent2: '#60EFFF',
+                    accent3: '#A78BFA'
+                },
+                galaxy: {
+                    bg: '#0B0E2A',
+                    accent1: '#FF6B6B',
+                    accent2: '#FFD93D',
+                    accent3: '#6BCB77'
+                },
+                sunset: {
+                    bg: '#1A0A0A',
+                    accent1: '#FF6B35',
+                    accent2: '#FFB347',
+                    accent3: '#FF8A5C'
+                },
+                crystal: {
+                    bg: '#0A0A14',
+                    accent1: '#A78BFA',
+                    accent2: '#7C3AED',
+                    accent3: '#C4B5FD'
+                },
+                neon: {
+                    bg: '#0A0A0A',
+                    accent1: '#F72585',
+                    accent2: '#B5179E',
+                    accent3: '#7209B7'
+                }
+            };
+
+            btns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    btns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    const theme = this.dataset.theme;
+                    const t = themes[theme];
+                    if (!t) return;
+                    document.documentElement.style.setProperty('--soft-black', t.bg);
+                    document.documentElement.style.setProperty('--electric-cyan', t.accent1);
+                    document.documentElement.style.setProperty('--magenta', t.accent2);
+                    document.documentElement.style.setProperty('--lavender', t.accent3);
+                });
+            });
+        })();
+
+        console.log('🌈 PrismPulse – Protocol Intelligence Studio loaded.');
+        console.log('⚡ All data simulated for educational & portfolio purposes.');
+    </script>
+</body>
+</html>
